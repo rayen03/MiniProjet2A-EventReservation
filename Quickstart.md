@@ -1,10 +1,11 @@
 # Event Reservation - Quickstart Guide
 
-A Symfony 7.2 backend API with WebAuthn/Passkeys authentication.
+A Symfony 7.2 backend API with WebAuthn/Passkeys authentication and React frontend.
 
 ## Prerequisites
 
 - Docker & Docker Compose
+- Node.js 18+ (for frontend development)
 - Git
 - (Optional) OpenSSL for generating keys
 
@@ -57,6 +58,9 @@ docker-compose ps
 
 # Test the API
 curl -k -X POST https://localhost/api/auth/login/options
+
+# Access the frontend
+# Open https://localhost/app/ in your browser
 ```
 
 Expected response:
@@ -185,7 +189,39 @@ docker-compose exec php bin/console cache:clear
 ## Tech Stack
 
 - **Framework:** Symfony 7.2
+- **Frontend:** React 18 + Vite + TypeScript + Tailwind CSS
 - **Database:** PostgreSQL 15
 - **Authentication:** WebAuthn/Passkeys + JWT
 - **Web Server:** Nginx + PHP-FPM 8.2
 - **Containerization:** Docker Compose
+
+---
+
+## Frontend
+
+The React SPA is pre-built and available at:
+
+**URL:** `https://localhost/app/`
+
+### Features
+- Landing page with featured events
+- Event listing with search/filter
+- Event detail with reservation form
+- User dashboard for managing reservations
+- Admin panel for event CRUD
+
+### Frontend Development
+
+To modify the frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev    # Development server with HMR
+npm run build  # Build to public/app/
+```
+
+After building, restart Nginx to serve the new files:
+```bash
+docker-compose exec nginx nginx -s reload
+```
