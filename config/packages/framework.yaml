@@ -1,0 +1,29 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: false
+    handle_all_throwables: true
+    php_errors:
+        log: true
+    session:
+        handler_id: null
+        cookie_secure: auto
+        cookie_samesite: lax
+        storage_factory_id: session.storage.factory.native
+    uid:
+        default_uuid_version: 7
+        time_based_uuid_version: 7
+    rate_limiter:
+        auth_register:
+            policy: sliding_window
+            limit: 5
+            interval: '1 minute'
+        auth_login:
+            policy: sliding_window
+            limit: 10
+            interval: '1 minute'
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file
