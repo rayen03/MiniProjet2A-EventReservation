@@ -113,11 +113,11 @@ export function EventDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
               <img
-                src={event.image || '/app/placeholder.svg'}
+                src={event.image || '/placeholder.svg'}
                 alt={event.title}
                 className="w-full h-80 object-cover rounded-xl mb-6"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/app/placeholder.svg';
+                  (e.target as HTMLImageElement).src = '/placeholder.svg';
                 }}
               />
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from './Toast';
 import { createReservation } from '../lib/api';
@@ -24,9 +25,9 @@ export function ReservationForm({ eventId, remainingSeats, onSuccess }: Reservat
     return (
       <div className="bg-surface-light border border-border rounded-lg p-6 text-center">
         <p className="text-text-muted mb-4">Sign in to reserve your spot</p>
-        <a href="/app/auth" className="btn-primary">
+        <Link to="/auth" className="btn-primary">
           Sign In
-        </a>
+        </Link>
       </div>
     );
   }

@@ -17,7 +17,7 @@ export function AuthPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = (location.state as { from?: Location })?.from?.pathname || '/app/dashboard';
+  const from = (location.state as { from?: Location })?.from?.pathname || '/dashboard';
 
   // Redirect if already authenticated
   if (isAuthenticated) {

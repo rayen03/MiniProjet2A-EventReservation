@@ -32,16 +32,16 @@ export function EventCard({ event }: EventCardProps) {
 
   return (
     <Link
-      to={`/app/events/${event.id}`}
+      to={`/events/${event.id}`}
       className={`card block ${isSoldOut ? 'opacity-75' : ''}`}
     >
       <div className="relative">
         <img
-          src={event.image || '/app/placeholder.svg'}
+          src={event.image || '/placeholder.svg'}
           alt={event.title}
           className="w-full h-48 object-cover"
           onError={(e) => {
-            (e.target as HTMLImageElement).src = '/app/placeholder.svg';
+            (e.target as HTMLImageElement).src = '/placeholder.svg';
           }}
         />
         <span
