@@ -17,11 +17,11 @@ export function AdminRoute({ children }: AdminRouteProps) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/app/auth" replace />;
+    return <Navigate to="/auth" replace />;
   }
 
   if (!isAdmin) {
-    return <Navigate to="/app/" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return <>{children}</>;

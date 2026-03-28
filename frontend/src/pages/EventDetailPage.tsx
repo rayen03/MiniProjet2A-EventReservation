@@ -60,7 +60,7 @@ export function EventDetailPage() {
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="font-display text-3xl text-text mb-4">Event Not Found</h1>
           <p className="text-text-muted mb-6">{error || 'The event you are looking for does not exist.'}</p>
-          <Link to="/app/events" className="btn-primary">
+          <Link to="/events" className="btn-primary">
             Browse Events
           </Link>
         </div>
@@ -72,7 +72,7 @@ export function EventDetailPage() {
     <main className="flex-1 py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <Link
-          to="/app/events"
+          to="/events"
           className="inline-flex items-center gap-2 text-text-muted hover:text-text mb-6"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -101,10 +101,10 @@ export function EventDetailPage() {
               You have successfully reserved a spot for {event.title}
             </p>
             <div className="flex gap-4 justify-center">
-              <Link to="/app/dashboard" className="btn-primary">
+              <Link to="/dashboard" className="btn-primary">
                 View My Reservations
               </Link>
-              <Link to="/app/events" className="btn-secondary">
+              <Link to="/events" className="btn-secondary">
                 Browse More Events
               </Link>
             </div>

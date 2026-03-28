@@ -26,7 +26,7 @@ cd MiniProjet2A-EventReservation
 # Copy the example environment file
 cp .env.example .env.local
 
-# Or use the defaults in .env (suitable for local development)
+# Or use the defaults in .env 
 ```
 
 ### 3. Generate JWT Keys

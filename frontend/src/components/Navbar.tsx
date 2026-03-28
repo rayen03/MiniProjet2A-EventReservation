@@ -7,20 +7,20 @@ export function Navbar() {
 
   const handleLogout = () => {
     logout();
-    navigate('/app/');
+    navigate('/');
   };
 
   return (
     <nav className="border-b border-border bg-surface/80 backdrop-blur-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
-          <Link to="/app/" className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2">
             <span className="font-display text-2xl text-accent">EventHub</span>
           </Link>
 
           <div className="flex items-center gap-6">
             <Link
-              to="/app/events"
+              to="/events"
               className="text-text-muted hover:text-text transition-colors"
             >
               Events
@@ -29,14 +29,14 @@ export function Navbar() {
             {isAuthenticated ? (
               <>
                 <Link
-                  to="/app/dashboard"
+                  to="/dashboard"
                   className="text-text-muted hover:text-text transition-colors"
                 >
                   My Reservations
                 </Link>
                 {isAdmin && (
                   <Link
-                    to="/app/admin"
+                    to="/admin"
                     className="text-text-muted hover:text-text transition-colors"
                   >
                     Admin
@@ -54,7 +54,7 @@ export function Navbar() {
                 </div>
               </>
             ) : (
-              <Link to="/app/auth" className="btn-primary text-sm px-4 py-2">
+              <Link to="/auth" className="btn-primary text-sm px-4 py-2">
                 Sign In
               </Link>
             )}

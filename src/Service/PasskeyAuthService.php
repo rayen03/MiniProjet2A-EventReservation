@@ -16,7 +16,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Uid\Uuid;
 use Webauthn\AttestationStatement\AttestationStatementSupportManager;
 use Webauthn\AttestationStatement\NoneAttestationStatementSupport;
-use Webauthn\AuthenticationExtensions\ExtensionOutputCheckerHandler;
 use Webauthn\AuthenticatorAssertionResponse;
 use Webauthn\AuthenticatorAssertionResponseValidator;
 use Webauthn\AuthenticatorAttestationResponse;
@@ -40,6 +39,9 @@ final class PasskeyAuthService
     private const CHALLENGE_LENGTH = 32;
     private const TIMEOUT = 60000;
 
+    private AttestationStatementSupportManager $attestationManager;
+    private CeremonyStepManagerFactory $ceremonyFactory;
+
     public function __construct(
         private readonly string $rpId,
         private readonly string $rpName,
@@ -48,6 +50,9 @@ final class PasskeyAuthService
         private readonly WebauthnCredentialRepository $credentialRepository,
         private readonly LoggerInterface $webauthnLogger,
     ) {
+        $this->attestationManager = new AttestationStatementSupportManager();
+        $this->attestationManager->add(new NoneAttestationStatementSupport());
+        $this->ceremonyFactory = new CeremonyStepManagerFactory();
     }
 
     public function getRegistrationOptions(string $email, string $displayName): array
@@ -69,8 +74,8 @@ final class PasskeyAuthService
         $challenge = random_bytes(self::CHALLENGE_LENGTH);
 
         $pubKeyCredParams = [
-            new PublicKeyCredentialParameters('public-key', -7),
-            new PublicKeyCredentialParameters('public-key', -257),
+            new PublicKeyCredentialParameters('public-key', -7),   // ES256
+            new PublicKeyCredentialParameters('public-key', -257), // RS256
         ];
 
         $authenticatorSelection = new AuthenticatorSelectionCriteria(
@@ -116,17 +121,17 @@ final class PasskeyAuthService
         $displayName = $data['displayName'];
 
         try {
-            $serializer = (new WebauthnSerializerFactory(
-                $this->createAttestationStatementSupportManager()
-            ))->create();
-
+            $serializer = (new WebauthnSerializerFactory($this->attestationManager))->create();
             $credential = $serializer->deserialize($response, PublicKeyCredential::class, 'json');
 
             if (!$credential->response instanceof AuthenticatorAttestationResponse) {
                 throw new InvalidCredentialException('Invalid attestation response');
             }
 
-            $ceremonyStepManager = (new CeremonyStepManagerFactory())->creationCeremony();
+            // Create ceremony step manager for registration (creation ceremony)
+            $ceremonyStepManager = $this->ceremonyFactory->creationCeremony();
+            
+            // AuthenticatorAttestationResponseValidator in v4.9.x takes CeremonyStepManager
             $validator = new AuthenticatorAttestationResponseValidator($ceremonyStepManager);
 
             $credentialSource = $validator->check(
@@ -148,6 +153,7 @@ final class PasskeyAuthService
             $this->webauthnLogger->error('Registration verification failed', [
                 'email' => $email,
                 'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
             throw new InvalidCredentialException($e->getMessage());
         }
@@ -190,10 +196,7 @@ final class PasskeyAuthService
         $options = $this->deserializeRequestOptions($optionsData);
 
         try {
-            $serializer = (new WebauthnSerializerFactory(
-                $this->createAttestationStatementSupportManager()
-            ))->create();
-
+            $serializer = (new WebauthnSerializerFactory($this->attestationManager))->create();
             $credential = $serializer->deserialize($response, PublicKeyCredential::class, 'json');
 
             if (!$credential->response instanceof AuthenticatorAssertionResponse) {
@@ -209,7 +212,10 @@ final class PasskeyAuthService
 
             $credentialSource = $webauthnCredential->getCredentialSource();
 
-            $ceremonyStepManager = (new CeremonyStepManagerFactory())->requestCeremony();
+            // Create ceremony step manager for login (request ceremony)
+            $ceremonyStepManager = $this->ceremonyFactory->requestCeremony();
+            
+            // AuthenticatorAssertionResponseValidator in v4.9.x takes CeremonyStepManager
             $validator = new AuthenticatorAssertionResponseValidator($ceremonyStepManager);
 
             $validator->check(
@@ -230,6 +236,7 @@ final class PasskeyAuthService
         } catch (\Throwable $e) {
             $this->webauthnLogger->error('Login verification failed', [
                 'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
             throw new InvalidCredentialException($e->getMessage());
         }
@@ -246,13 +253,6 @@ final class PasskeyAuthService
             ),
             $sources
         );
-    }
-
-    private function createAttestationStatementSupportManager(): AttestationStatementSupportManager
-    {
-        $manager = new AttestationStatementSupportManager();
-        $manager->add(new NoneAttestationStatementSupport());
-        return $manager;
     }
 
     private function base64UrlEncode(string $data): string

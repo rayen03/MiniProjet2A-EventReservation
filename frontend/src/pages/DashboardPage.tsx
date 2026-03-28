@@ -38,7 +38,7 @@ export function DashboardPage() {
 
   const handleLogout = () => {
     logout();
-    navigate('/app/');
+    navigate('/');
   };
 
   return (
@@ -98,7 +98,7 @@ export function DashboardPage() {
                   <tr key={reservation.id} className="hover:bg-surface-light transition-colors">
                     <td className="px-4 py-3">
                       <Link
-                        to={`/app/events/${reservation.eventId}`}
+                        to={`/events/${reservation.eventId}`}
                         className="text-accent hover:text-accent-light"
                       >
                         {reservation.eventTitle}
@@ -130,7 +130,7 @@ export function DashboardPage() {
               />
             </svg>
             <p className="text-text-muted mb-4">You haven't made any reservations yet.</p>
-            <Link to="/app/events" className="btn-primary">
+            <Link to="/events" className="btn-primary">
               Browse Events
             </Link>
           </div>

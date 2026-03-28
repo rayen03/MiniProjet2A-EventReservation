@@ -44,11 +44,11 @@ export function LandingPage() {
             and create memories that last.
           </p>
           <div className="flex gap-4 justify-center flex-wrap">
-            <Link to="/app/events" className="btn-primary">
+            <Link to="/events" className="btn-primary">
               Browse Events
             </Link>
             {!isAuthenticated && (
-              <Link to="/app/auth" className="btn-secondary">
+              <Link to="/auth" className="btn-secondary">
                 Get Started
               </Link>
             )}
@@ -63,7 +63,7 @@ export function LandingPage() {
             <span className="text-accent">
               Sign in to reserve your spot at upcoming events
             </span>
-            <Link to="/app/auth" className="btn-primary text-sm py-2 px-4">
+            <Link to="/auth" className="btn-primary text-sm py-2 px-4">
               Sign In Now
             </Link>
           </div>
@@ -76,7 +76,7 @@ export function LandingPage() {
           <div className="flex items-center justify-between mb-8">
             <h2 className="font-display text-3xl text-text">Upcoming Events</h2>
             <Link
-              to="/app/events"
+              to="/events"
               className="text-accent hover:text-accent-light transition-colors flex items-center gap-1"
             >
               View all
