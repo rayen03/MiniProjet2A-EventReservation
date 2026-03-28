@@ -1,80 +1,122 @@
 # Event Reservation - Quickstart Guide
 
-A Symfony 7.2 backend API with WebAuthn/Passkeys authentication and React frontend.
-
-## Prerequisites
-
-- Docker & Docker Compose
-- Node.js 18+ (for frontend development)
-- Git
-- (Optional) OpenSSL for generating keys
+A modern event reservation system with Symfony 7.2 backend, React/Vite frontend, and WebAuthn/Passkey authentication.
 
 ---
 
-## Docker Setup (Recommended)
+## Prerequisites
 
-### Step 1: Clone the Repository
+- **Docker** (v20.10+) and **Docker Compose** (v2.0+)
+- **Git**
+- **OpenSSL** (for generating certificates and keys)
+- *Optional:* Node.js 20+ (for frontend development)
+
+---
+
+## Quick Setup (Docker)
+
+### 1. Clone the Repository
 ```bash
 git clone https://github.com/rayen03/MiniProjet2A-EventReservation.git
 cd MiniProjet2A-EventReservation
 ```
 
-### Step 2: Generate JWT Keys (if not present)
+### 2. Configure Environment
 ```bash
-mkdir -p config/jwt
-openssl genpkey -out config/jwt/private.pem -aes256 -algorithm rsa -pkeyopt rsa_keygen_bits:4096
-# Enter passphrase: admin (or change JWT_PASSPHRASE in .env)
-openssl pkey -in config/jwt/private.pem -out config/jwt/public.pem -pubout
+# Copy the example environment file
+cp .env.example .env.local
+
+# Or use the defaults in .env (suitable for local development)
 ```
 
-### Step 3: Generate SSL Certificates (if not present)
+### 3. Generate JWT Keys
+```bash
+mkdir -p config/jwt
+
+# Generate private key (use passphrase: admin or update JWT_PASSPHRASE in .env.local)
+openssl genpkey -out config/jwt/private.pem -aes256 -algorithm rsa -pkeyopt rsa_keygen_bits:4096
+
+# Extract public key
+openssl pkey -in config/jwt/private.pem -out config/jwt/public.pem -pubout
+
+# Set permissions
+chmod 600 config/jwt/*.pem
+```
+
+### 4. Generate SSL Certificates
 ```bash
 mkdir -p docker/ssl
+
+# Generate self-signed certificate for local HTTPS
 openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
   -keyout docker/ssl/key.pem \
   -out docker/ssl/cert.pem \
   -subj "//CN=localhost"
 ```
 
-### Step 4: Start Docker Containers
+### 5. Start the Application
 ```bash
+# Build and start all services
 docker-compose up -d --build
-```
 
-### Step 5: Install Dependencies
-```bash
+# Install PHP dependencies
 docker-compose exec php composer install
-```
 
-### Step 6: Run Database Migrations
-```bash
+# Run database migrations
 docker-compose exec php bin/console doctrine:migrations:migrate --no-interaction
+
+# (Optional) Clear cache
+docker-compose exec php bin/console cache:clear
 ```
 
-### Step 7: Verify Installation
+### 6. Access the Application
+
+| URL | Description |
+|-----|-------------|
+| https://localhost/app/ | Frontend (React SPA) |
+| https://localhost/api/ | Backend API |
+
+> **Note:** Accept the self-signed certificate warning in your browser.
+
+---
+
+## Verify Installation
+
 ```bash
-# Check containers are running
+# Check container status
 docker-compose ps
 
-# Test the API
+# Test API endpoint
 curl -k -X POST https://localhost/api/auth/login/options
 
-# Access the frontend
-# Open https://localhost/app/ in your browser
+# Expected response:
+# {"data":{"challenge":"...","timeout":60000,"rpId":"localhost","userVerification":"preferred"},"error":null}
 ```
 
-Expected response:
-```json
-{
-  "data": {
-    "challenge": "...",
-    "timeout": 60000,
-    "rpId": "localhost",
-    "userVerification": "preferred"
-  },
-  "error": null
-}
-```
+---
+
+## Environment Variables
+
+### Required Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `DB_USER` | PostgreSQL username | `app` |
+| `DB_PASSWORD` | PostgreSQL password | `admin` |
+| `DB_NAME` | PostgreSQL database name | `app` |
+| `JWT_PASSPHRASE` | Passphrase for JWT private key | `admin` |
+
+### Optional Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_ENV` | Environment (dev/prod/test) | `dev` |
+| `APP_SECRET` | Application secret key | (provided) |
+| `APP_DOMAIN` | Domain for WebAuthn | `localhost` |
+| `JWT_TOKEN_TTL` | JWT expiration in seconds | `3600` |
+| `NGINX_HTTP_PORT` | HTTP port | `80` |
+| `NGINX_HTTPS_PORT` | HTTPS port | `443` |
+| `DB_PORT` | PostgreSQL port | `5432` |
 
 ---
 
@@ -84,10 +126,10 @@ Expected response:
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | POST | `/api/auth/register/options` | Get WebAuthn registration options |
-| POST | `/api/auth/register/verify` | Verify registration credential |
+| POST | `/api/auth/register/verify` | Verify registration and get tokens |
 | POST | `/api/auth/login/options` | Get WebAuthn login options |
-| POST | `/api/auth/login/verify` | Verify login assertion |
-| POST | `/api/auth/refresh` | Refresh JWT token |
+| POST | `/api/auth/login/verify` | Verify login and get tokens |
+| POST | `/api/token/refresh` | Refresh JWT token |
 
 ### Events (Authenticated)
 | Method | Endpoint | Description |
@@ -98,66 +140,66 @@ Expected response:
 ### Reservations (Authenticated)
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/reservations` | Create reservation |
-| GET | `/api/reservations` | List user reservations |
-| DELETE | `/api/reservations/{id}` | Cancel reservation |
+| GET | `/api/reservations` | List user's reservations |
+| POST | `/api/reservations` | Create a reservation |
+| DELETE | `/api/reservations/{id}` | Cancel a reservation |
 
-### Admin (ROLE_ADMIN required)
+### Admin (ROLE_ADMIN)
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/admin/events` | List all events |
-| POST | `/api/admin/events` | Create event |
-| PUT | `/api/admin/events/{id}` | Update event |
-| DELETE | `/api/admin/events/{id}` | Delete event |
-| GET | `/api/admin/events/{id}/reservations` | List event reservations |
+| POST | `/api/admin/events` | Create an event |
+| PUT | `/api/admin/events/{id}` | Update an event |
+| DELETE | `/api/admin/events/{id}` | Delete an event |
+| GET | `/api/admin/events/{id}/reservations` | Get event reservations |
 
 ---
 
-## API Usage Examples
+## Frontend Development
 
-### Register a New User
+The React frontend is pre-built and served from `/app/`. To modify it:
+
 ```bash
-# Step 1: Get registration options
-curl -k -X POST https://localhost/api/auth/register/options \
-  -H "Content-Type: application/json" \
-  -d '{"email": "user@example.com", "displayName": "Test User"}'
+cd frontend
 
-# Step 2: Use browser WebAuthn API to create credential
-# Step 3: POST credential to /api/auth/register/verify
+# Install dependencies
+npm install
+
+# Start development server (with HMR)
+npm run dev
+
+# Build for production (outputs to ../public/app/)
+npm run build
 ```
 
-### Login
+After rebuilding, reload nginx to serve updated files:
 ```bash
-# Step 1: Get login options
-curl -k -X POST https://localhost/api/auth/login/options \
-  -H "Content-Type: application/json"
-
-# Step 2: Use browser WebAuthn API to get assertion
-# Step 3: POST assertion to /api/auth/login/verify
-# Response includes JWT access_token and refresh_token
-```
-
-### Authenticated Request
-```bash
-curl -k -X GET https://localhost/api/events \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+docker-compose exec nginx nginx -s reload
 ```
 
 ---
 
-## Environment Configuration
+## Common Commands
 
-Default credentials (for development only):
+```bash
+# View logs
+docker-compose logs -f
 
-| Variable | Default Value |
-|----------|---------------|
-| DB_USER | app |
-| DB_PASSWORD | admin |
-| DB_NAME | app |
-| JWT_PASSPHRASE | admin |
-| JWT_TOKEN_TTL | 3600 (1 hour) |
+# Enter PHP container
+docker-compose exec php bash
 
-To customize, create `.env.local` and override values.
+# Run Symfony console commands
+docker-compose exec php bin/console <command>
+
+# Run PHPUnit tests
+docker-compose exec php bin/phpunit
+
+# Stop all containers
+docker-compose down
+
+# Stop and remove volumes (DESTROYS DATA)
+docker-compose down -v
+```
 
 ---
 
@@ -165,7 +207,7 @@ To customize, create `.env.local` and override values.
 
 ### Database Connection Failed
 ```bash
-# Remove old volumes and recreate
+# Recreate containers and volumes
 docker-compose down -v
 docker-compose up -d --build
 docker-compose exec php composer install
@@ -177,51 +219,69 @@ Ensure JWT keys exist and passphrase matches:
 ```bash
 ls -la config/jwt/
 # Should show private.pem and public.pem
+
+# Verify passphrase matches JWT_PASSPHRASE in .env or .env.local
 ```
 
-### Clear Cache
+### Permission Denied Errors
+```bash
+# Fix permissions on var/ directory
+docker-compose exec php chmod -R 777 var/
+```
+
+### SSL Certificate Issues
+```bash
+# Regenerate SSL certificates
+rm docker/ssl/*.pem
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout docker/ssl/key.pem \
+  -out docker/ssl/cert.pem \
+  -subj "//CN=localhost"
+
+# Restart nginx
+docker-compose restart nginx
+```
+
+### Clear All Caches
 ```bash
 docker-compose exec php bin/console cache:clear
+docker-compose exec php bin/console doctrine:cache:clear-metadata
 ```
 
 ---
 
 ## Tech Stack
 
-- **Framework:** Symfony 7.2
-- **Frontend:** React 18 + Vite + TypeScript + Tailwind CSS
-- **Database:** PostgreSQL 15
-- **Authentication:** WebAuthn/Passkeys + JWT
-- **Web Server:** Nginx + PHP-FPM 8.2
-- **Containerization:** Docker Compose
+| Component | Technology |
+|-----------|------------|
+| Backend Framework | Symfony 7.2 |
+| Frontend | React 19 + Vite + TypeScript + Tailwind CSS |
+| Database | PostgreSQL 15 |
+| Authentication | WebAuthn/Passkeys + JWT |
+| Web Server | Nginx + PHP-FPM 8.2 |
+| Containerization | Docker Compose |
 
 ---
 
-## Frontend
+## Project Structure
 
-The React SPA is pre-built and available at:
-
-**URL:** `https://localhost/app/`
-
-### Features
-- Landing page with featured events
-- Event listing with search/filter
-- Event detail with reservation form
-- User dashboard for managing reservations
-- Admin panel for event CRUD
-
-### Frontend Development
-
-To modify the frontend:
-
-```bash
-cd frontend
-npm install
-npm run dev    # Development server with HMR
-npm run build  # Build to public/app/
 ```
-
-After building, restart Nginx to serve the new files:
-```bash
-docker-compose exec nginx nginx -s reload
+├── config/             # Symfony configuration
+│   └── jwt/           # JWT key pair
+├── docker/            # Docker configurations
+│   ├── nginx/         # Nginx config
+│   ├── php/           # PHP Dockerfile
+│   └── ssl/           # SSL certificates
+├── frontend/          # React SPA source
+├── migrations/        # Database migrations
+├── public/            # Web root
+│   └── app/          # Built frontend assets
+├── src/               # PHP source code
+│   ├── Controller/   # API controllers
+│   ├── Entity/       # Doctrine entities
+│   ├── Repository/   # Data repositories
+│   └── Service/      # Business logic
+├── templates/         # Twig templates (unused)
+├── tests/            # PHPUnit tests
+└── var/              # Cache and logs
 ```

@@ -62,4 +62,18 @@ final class ReservationService
     {
         return $this->reservationRepository->findBy(['event' => $event]);
     }
+
+    public function cancelReservation(string $reservationId, string $userEmail): void
+    {
+        $reservation = $this->reservationRepository->find($reservationId);
+        if ($reservation === null) {
+            throw new ResourceNotFoundException('Reservation', $reservationId);
+        }
+
+        if ($reservation->getEmail() !== $userEmail) {
+            throw new ResourceNotFoundException('Reservation', $reservationId);
+        }
+
+        $this->reservationRepository->remove($reservation, true);
+    }
 }

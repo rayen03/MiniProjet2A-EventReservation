@@ -80,6 +80,22 @@ final class ReservationController extends AbstractController
         return $this->dataResponse($data);
     }
 
+    #[Route('/{id}', methods: ['DELETE'])]
+    public function cancel(string $id): JsonResponse
+    {
+        $user = $this->getUser();
+        if ($user === null) {
+            return $this->errorResponse('Not authenticated', Response::HTTP_UNAUTHORIZED);
+        }
+
+        try {
+            $this->reservationService->cancelReservation($id, $user->getUserIdentifier());
+            return $this->dataResponse(null, Response::HTTP_NO_CONTENT);
+        } catch (ResourceNotFoundException $e) {
+            return $this->errorResponse($e->getMessage(), Response::HTTP_NOT_FOUND);
+        }
+    }
+
     /** @return array<string> */
     private function validateReservationData(array $data): array
     {

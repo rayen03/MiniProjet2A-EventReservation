@@ -1,7 +1,14 @@
+# Docker Compose Override for Development
+# This file is automatically loaded with docker-compose.yml
 
 services:
-###> doctrine/doctrine-bundle ###
-  database:
+  # Expose database port for local development tools
+  db:
     ports:
-      - "5432"
-###< doctrine/doctrine-bundle ###
+      - "${DB_PORT:-5432}:5432"
+
+  # PHP development settings
+  php:
+    environment:
+      APP_ENV: dev
+      XDEBUG_MODE: ${XDEBUG_MODE:-off}

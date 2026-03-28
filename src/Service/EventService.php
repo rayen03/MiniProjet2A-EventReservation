@@ -7,7 +7,6 @@ namespace App\Service;
 use App\Entity\Event;
 use App\Exception\ResourceNotFoundException;
 use App\Repository\EventRepository;
-use Symfony\Component\Uid\Uuid;
 
 final class EventService
 {
