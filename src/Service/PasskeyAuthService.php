@@ -50,9 +50,13 @@ final class PasskeyAuthService
         private readonly WebauthnCredentialRepository $credentialRepository,
         private readonly LoggerInterface $webauthnLogger,
     ) {
+        // Initialize AttestationStatementSupportManager with required supports
         $this->attestationManager = new AttestationStatementSupportManager();
         $this->attestationManager->add(new NoneAttestationStatementSupport());
+        
+        // Initialize CeremonyStepManagerFactory and configure it with the attestation manager
         $this->ceremonyFactory = new CeremonyStepManagerFactory();
+        $this->ceremonyFactory->setAttestationStatementSupportManager($this->attestationManager);
     }
 
     public function getRegistrationOptions(string $email, string $displayName): array
@@ -128,11 +132,20 @@ final class PasskeyAuthService
                 throw new InvalidCredentialException('Invalid attestation response');
             }
 
-            // Create ceremony step manager for registration (creation ceremony)
+            // Create CeremonyStepManager for registration validation
             $ceremonyStepManager = $this->ceremonyFactory->creationCeremony();
             
-            // AuthenticatorAttestationResponseValidator in v4.9.x takes CeremonyStepManager
-            $validator = new AuthenticatorAttestationResponseValidator($ceremonyStepManager);
+            // In webauthn-lib v4.9.x, the validator constructor signature is:
+            // __construct(?AttestationStatementSupportManager, ..., ?CeremonyStepManager)
+            // Pass null for deprecated params and CeremonyStepManager as LAST argument
+            $validator = new AuthenticatorAttestationResponseValidator(
+                attestationStatementSupportManager: null,
+                publicKeyCredentialSourceRepository: null,
+                tokenBindingHandler: null,
+                extensionOutputCheckerHandler: null,
+                eventDispatcher: null,
+                ceremonyStepManager: $ceremonyStepManager,
+            );
 
             $credentialSource = $validator->check(
                 $credential->response,
@@ -212,11 +225,20 @@ final class PasskeyAuthService
 
             $credentialSource = $webauthnCredential->getCredentialSource();
 
-            // Create ceremony step manager for login (request ceremony)
+            // Create CeremonyStepManager for login validation
             $ceremonyStepManager = $this->ceremonyFactory->requestCeremony();
             
-            // AuthenticatorAssertionResponseValidator in v4.9.x takes CeremonyStepManager
-            $validator = new AuthenticatorAssertionResponseValidator($ceremonyStepManager);
+            // In webauthn-lib v4.9.x, the validator constructor signature is:
+            // __construct(?CredentialRepository, ..., ?CeremonyStepManager)
+            // Pass null for deprecated params and CeremonyStepManager as LAST argument
+            $validator = new AuthenticatorAssertionResponseValidator(
+                publicKeyCredentialSourceRepository: null,
+                tokenBindingHandler: null,
+                extensionOutputCheckerHandler: null,
+                algorithmManager: null,
+                eventDispatcher: null,
+                ceremonyStepManager: $ceremonyStepManager,
+            );
 
             $validator->check(
                 $credentialSource,
