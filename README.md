@@ -2,6 +2,23 @@
 
 A modern event reservation platform built with Symfony 7 and Twig, featuring passwordless authentication via WebAuthn/Passkeys.
 
+## Screenshots
+
+### Landing Page
+![Landing Page](screenshots/landing.png)
+
+### Events List
+![Events](screenshots/events.png)
+
+### Registration (Passkey)
+![Registration](screenshots/registration.png)
+
+### Sign In
+![Sign In](screenshots/sign_in.png)
+
+### User Dashboard
+![Dashboard](screenshots/dashboard.png)
+
 ## Tech Stack
 
 | Component | Technology |
