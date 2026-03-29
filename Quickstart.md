@@ -61,9 +61,6 @@ docker-compose up -d --build
 # Install PHP dependencies
 docker-compose exec php composer install
 
-# Setup templates and directories
-docker-compose exec php php setup_dirs.php
-
 # Run database migrations
 docker-compose exec php bin/console doctrine:migrations:migrate --no-interaction
 
@@ -182,14 +179,6 @@ Templates are in the `templates/` directory:
 - `admin/events.html.twig` - Admin event list
 - `admin/reservations.html.twig` - Admin reservations
 
-### Regenerating Templates
-
-If you need to regenerate templates:
-```bash
-docker-compose exec php php setup_dirs.php
-docker-compose exec php bin/console cache:clear
-```
-
 ---
 
 ## Common Commands
@@ -224,7 +213,6 @@ docker-compose down -v
 docker-compose down -v
 docker-compose up -d --build
 docker-compose exec php composer install
-docker-compose exec php php setup_dirs.php
 docker-compose exec php bin/console doctrine:migrations:migrate --no-interaction
 ```
 

@@ -86,14 +86,14 @@
                                     <span>You have a reservation!</span>
                                 </div>
                                 <form method="post" action="{{ path('app_reservation_cancel', {'id': userReservation.id}) }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('cancel_reservation_' ~ userReservation.id) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('cancel_reservation') }}">
                                     <button type="submit" class="btn btn-danger w-full" onclick="return confirm('Are you sure you want to cancel?')">
                                         Cancel Reservation
                                     </button>
                                 </form>
                             {% else %}
                                 <form method="post" action="{{ path('app_reservation_create') }}" id="reservation-form">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('create_reservation') }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('reservation') }}">
                                     <input type="hidden" name="event_id" value="{{ event.id }}">
                                     
                                     <div class="mb-4">

@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Exception\ResourceNotFoundException;
 use App\Service\EventService;
+use App\Service\ReservationService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,6 +17,7 @@ final class EventPageController extends AbstractController
 {
     public function __construct(
         private readonly EventService $eventService,
+        private readonly ReservationService $reservationService,
     ) {
     }
 
@@ -28,9 +30,9 @@ final class EventPageController extends AbstractController
         usort($events, fn($a, $b) => $a->getDate() <=> $b->getDate());
         
         // Handle search
-        $search = $request->query->get('q', '');
-        if ($search !== '') {
-            $searchLower = strtolower($search);
+        $searchQuery = $request->query->get('q', '');
+        if ($searchQuery !== '') {
+            $searchLower = strtolower($searchQuery);
             $events = array_filter($events, function($event) use ($searchLower) {
                 return str_contains(strtolower($event->getTitle()), $searchLower) ||
                        str_contains(strtolower($event->getLocation()), $searchLower);
@@ -39,7 +41,7 @@ final class EventPageController extends AbstractController
 
         return $this->render('event/index.html.twig', [
             'events' => $events,
-            'search' => $search,
+            'searchQuery' => $searchQuery,
         ]);
     }
 
@@ -49,8 +51,22 @@ final class EventPageController extends AbstractController
         try {
             $event = $this->eventService->getEvent($id);
             
+            // Check if current user has a reservation for this event
+            $userReservation = null;
+            $user = $this->getUser();
+            if ($user !== null) {
+                $reservations = $this->reservationService->getReservationsByEmail($user->getUserIdentifier());
+                foreach ($reservations as $reservation) {
+                    if ($reservation->getEvent()->getId() === $event->getId()) {
+                        $userReservation = $reservation;
+                        break;
+                    }
+                }
+            }
+            
             return $this->render('event/show.html.twig', [
                 'event' => $event,
+                'userReservation' => $userReservation,
             ]);
         } catch (ResourceNotFoundException $e) {
             throw $this->createNotFoundException('Event not found');
