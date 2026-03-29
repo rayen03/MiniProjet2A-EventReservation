@@ -4,48 +4,35 @@
 
 {% block body %}
 <main class="flex-1 py-8 px-4">
-    <div class="max-w-5xl mx-auto">
-        {# Back Link #}
-        <a href="{{ path('app_events') }}" class="inline-flex items-center gap-2 text-text-muted hover:text-text mb-6 transition-colors">
-            <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <div class="max-w-4xl mx-auto">
+        <a href="{{ path('app_events') }}" class="inline-flex items-center gap-2 text-text-muted mb-6 transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
             </svg>
             Back to Events
         </a>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {# Event Details #}
             <div class="lg:col-span-2">
-                {# Event Image #}
-                <div class="rounded-xl overflow-hidden mb-6 h-80 bg-surface">
-                    {% if event.image %}
-                        <img src="{{ event.image }}" alt="{{ event.title }}" class="w-full h-full object-cover">
-                    {% else %}
-                        <div class="w-full h-full flex items-center justify-center bg-surface-light">
-                            <svg class="icon-xl text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                        </div>
-                    {% endif %}
-                </div>
+                <img
+                    src="{{ event.image ?: asset('app/placeholder.svg') }}"
+                    alt="{{ event.title }}"
+                    class="w-full h-80 object-cover rounded-xl mb-6"
+                    onerror="this.src='{{ asset('app/placeholder.svg') }}'"
+                >
 
                 <h1 class="font-display text-4xl text-text mb-4">{{ event.title }}</h1>
 
-                <div class="flex flex-wrap gap-4 mb-6 text-text-muted">
-                    <div class="flex items-center gap-2">
-                        <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="flex flex-wrap gap-4 mb-6">
+                    <div class="flex items-center gap-2 text-text-muted">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
-                        <span>{{ event.date|date('l, F d, Y') }}</span>
+                        <span>{{ event.date|date('l, F j, Y \\a\\t g:i A') }}</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>{{ event.date|date('g:i A') }}</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+
+                    <div class="flex items-center gap-2 text-text-muted">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
@@ -53,78 +40,67 @@
                     </div>
                 </div>
 
-                <div class="prose text-text-muted whitespace-pre-wrap">{{ event.description }}</div>
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-text-muted whitespace-pre-wrap">{{ event.description }}</p>
+                </div>
             </div>
 
-            {# Reservation Sidebar #}
             <div class="lg:col-span-1">
-                <div class="card p-6 sticky top-20">
+                <div class="bg-surface border border-border rounded-xl p-6 sticky top-24">
                     {% set remaining = event.remainingSeats %}
                     {% set total = event.seats %}
-                    {% set percentage = total > 0 ? ((total - remaining) / total * 100) : 100 %}
-
-                    <div class="mb-4">
-                        <div class="flex justify-between text-sm mb-2">
-                            <span class="text-text-muted">Availability</span>
-                            <span class="{% if remaining <= 0 %}text-red-400{% elseif percentage >= 80 %}text-orange-400{% else %}text-green-500{% endif %}">
-                                {{ remaining }} / {{ total }} seats
+                    {% set percentage = ((total - remaining) / total) * 100 %}
+                    
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-text-muted">Available seats</span>
+                            <span class="font-medium {% if remaining == 0 %}text-red-400{% elseif remaining <= 10 %}text-orange-400{% else %}text-accent{% endif %}">
+                                {{ remaining }} / {{ total }}
                             </span>
                         </div>
                         <div class="progress-bar">
-                            <div class="progress-bar-fill {% if remaining <= 0 %}red{% elseif percentage >= 80 %}orange{% else %}accent{% endif %}" 
-                                 style="width: {{ percentage }}%"></div>
+                            <div 
+                                class="progress-bar-fill {% if remaining == 0 %}red{% elseif remaining <= 10 %}orange{% else %}accent{% endif %}"
+                                style="width: {{ percentage }}%"
+                            ></div>
                         </div>
                     </div>
 
-                    {% if remaining > 0 %}
-                        {% if app.user %}
-                            {% if userReservation %}
-                                <div class="alert alert-success mb-4">
-                                    <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                    <span>You have a reservation!</span>
-                                </div>
-                                <form method="post" action="{{ path('app_reservation_cancel', {'id': userReservation.id}) }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('cancel_reservation_' ~ userReservation.id) }}">
-                                    <button type="submit" class="btn btn-danger w-full" onclick="return confirm('Are you sure you want to cancel?')">
-                                        Cancel Reservation
-                                    </button>
-                                </form>
-                            {% else %}
-                                <form method="post" action="{{ path('app_reservation_create') }}" id="reservation-form">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('create_reservation') }}">
-                                    <input type="hidden" name="event_id" value="{{ event.id }}">
-                                    
-                                    <div class="mb-4">
-                                        <label for="name">Full Name</label>
-                                        <input type="text" name="name" id="name" class="input" required 
-                                               value="{{ app.user.email|split('@')|first|replace({'.': ' '})|title }}">
-                                    </div>
-                                    <div class="mb-4">
-                                        <label for="email">Email</label>
-                                        <input type="email" name="email" id="email" class="input" required 
-                                               value="{{ app.user.email }}">
-                                    </div>
-                                    <div class="mb-4">
-                                        <label for="phone">Phone (optional)</label>
-                                        <input type="tel" name="phone" id="phone" class="input">
-                                    </div>
-                                    
-                                    <button type="submit" class="btn btn-primary w-full">
-                                        Reserve My Spot
-                                    </button>
-                                </form>
-                            {% endif %}
-                        {% else %}
-                            <p class="text-text-muted text-sm mb-4">Sign in to reserve your spot</p>
-                            <a href="{{ path('app_auth') }}" class="btn btn-primary w-full">Sign In to Reserve</a>
-                        {% endif %}
-                    {% else %}
-                        <div class="text-center py-4">
-                            <span class="badge badge-red text-lg px-4 py-2">Sold Out</span>
-                            <p class="text-text-muted text-sm mt-2">This event is fully booked</p>
+                    {% if not app.user %}
+                        <div class="bg-surface-light border border-border rounded-lg p-6 text-center">
+                            <p class="text-text-muted mb-4">Sign in to reserve your spot</p>
+                            <a href="{{ path('app_auth') }}" class="btn btn-primary">
+                                Sign In
+                            </a>
                         </div>
+                    {% elseif remaining == 0 %}
+                        <div class="bg-surface-light border border-border rounded-lg p-6 text-center">
+                            <p class="text-red-400">This event is fully booked</p>
+                        </div>
+                    {% else %}
+                        <form action="{{ path('app_reservation_create') }}" method="post" class="space-y-4">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reservation') }}">
+                            <input type="hidden" name="event_id" value="{{ event.id }}">
+                            
+                            <div>
+                                <label for="name">Full Name</label>
+                                <input type="text" id="name" name="name" required class="input">
+                            </div>
+
+                            <div>
+                                <label for="email">Email</label>
+                                <input type="email" id="email" name="email" required class="input" value="{{ app.user.email }}">
+                            </div>
+
+                            <div>
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" required class="input">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-full">
+                                Reserve My Spot
+                            </button>
+                        </form>
                     {% endif %}
                 </div>
             </div>

@@ -1,56 +1,48 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Events - EventHub{% endblock %}
+{% block title %}All Events - EventHub{% endblock %}
 
 {% block body %}
 <main class="flex-1 py-8 px-4">
     <div class="max-w-7xl mx-auto">
-        <div class="mb-8">
-            <h1 class="font-display text-4xl text-text mb-2">Upcoming Events</h1>
-            <p class="text-text-muted">Browse and reserve your spot at amazing events</p>
-        </div>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <h1 class="font-display text-4xl text-text">All Events</h1>
 
-        {# Search Form #}
-        <form method="get" action="{{ path('app_events') }}" class="mb-8">
-            <div class="flex gap-4 flex-col md:flex-row md:items-center">
-                <div class="flex-1">
-                    <input type="text" name="q" value="{{ searchQuery }}" 
-                           placeholder="Search events by name, location..." class="input">
-                </div>
-                <button type="submit" class="btn btn-primary">
-                    <svg class="icon mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    Search
-                </button>
-                {% if searchQuery %}
-                    <a href="{{ path('app_events') }}" class="btn btn-ghost">Clear</a>
-                {% endif %}
-            </div>
-        </form>
+            <form method="get" class="relative w-full md:w-80">
+                <input
+                    type="search"
+                    name="q"
+                    placeholder="Search by title or location..."
+                    class="input pl-10"
+                    value="{{ search }}"
+                    aria-label="Search events"
+                >
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </form>
+        </div>
 
         {% if events|length > 0 %}
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {% for event in events %}
-                    {% include 'event/_card.html.twig' with {'event': event} %}
+                    {% include 'event/_card.html.twig' with {event: event} %}
                 {% endfor %}
             </div>
-        {% else %}
-            <div class="text-center py-16">
-                <svg class="icon-xl text-text-muted mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        {% elseif search %}
+            <div class="text-center py-16 bg-surface rounded-xl border border-border">
+                <svg class="w-16 h-16 text-text-muted mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-                <h3 class="text-lg font-medium text-text mb-2">No events found</h3>
-                <p class="text-text-muted mb-4">
-                    {% if searchQuery %}
-                        No events match your search "{{ searchQuery }}".
-                    {% else %}
-                        There are no upcoming events at the moment.
-                    {% endif %}
-                </p>
-                {% if searchQuery %}
-                    <a href="{{ path('app_events') }}" class="btn btn-secondary">View All Events</a>
-                {% endif %}
+                <p class="text-text-muted">No events found matching "{{ search }}"</p>
+                <a href="{{ path('app_events') }}" class="text-accent mt-4 inline-block">
+                    Clear search
+                </a>
+            </div>
+        {% else %}
+            <div class="text-center py-16 bg-surface rounded-xl border border-border">
+                <p class="text-text-muted">No events available at the moment.</p>
+                <p class="text-text-muted text-sm mt-2">Check back soon for new events!</p>
             </div>
         {% endif %}
     </div>

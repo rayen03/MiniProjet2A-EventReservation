@@ -1,85 +1,72 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Admin - Events{% endblock %}
+{% block title %}Admin - Events - EventHub{% endblock %}
 
 {% block body %}
 <main class="flex-1 py-8 px-4">
-    <div class="max-w-7xl mx-auto">
-        <div class="flex justify-between items-center mb-8">
-            <div>
-                <h1 class="font-display text-4xl text-text mb-2">Event Management</h1>
-                <p class="text-text-muted">Manage all events and reservations</p>
-            </div>
-        </div>
+    <div class="max-w-6xl mx-auto">
+        <h1 class="font-display text-4xl text-text mb-8">Admin Dashboard</h1>
 
-        {# Tabs #}
         <div class="tabs">
             <a href="{{ path('app_admin_events') }}" class="tab active">Events</a>
         </div>
 
-        {% if events|length > 0 %}
-            <div class="card overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Event</th>
-                                <th>Date</th>
-                                <th>Location</th>
-                                <th>Capacity</th>
-                                <th>Reservations</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for event in events %}
-                                {% set remaining = event.remainingSeats %}
-                                {% set total = event.seats %}
-                                {% set booked = total - remaining %}
-                                {% set percentage = total > 0 ? (booked / total * 100) : 0 %}
-                                
-                                <tr>
-                                    <td>
-                                        <div class="font-medium text-text">{{ event.title }}</div>
-                                    </td>
-                                    <td class="text-text-muted">{{ event.date|date('M d, Y g:i A') }}</td>
-                                    <td class="text-text-muted">{{ event.location }}</td>
-                                    <td>
-                                        <div class="w-32">
-                                            <div class="flex justify-between text-xs text-text-muted mb-1">
-                                                <span>{{ booked }}/{{ total }}</span>
-                                                <span>{{ percentage|round }}%</span>
-                                            </div>
-                                            <div class="progress-bar">
-                                                <div class="progress-bar-fill {% if remaining <= 0 %}red{% elseif percentage >= 80 %}orange{% else %}accent{% endif %}" 
-                                                     style="width: {{ percentage }}%"></div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="badge badge-accent">{{ booked }}</span>
-                                    </td>
-                                    <td>
-                                        <a href="{{ path('app_admin_event_reservations', {'id': event.id}) }}" 
-                                           class="btn btn-ghost text-sm px-3 py-1">
-                                            View Reservations
-                                        </a>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        {% else %}
-            <div class="text-center py-16">
-                <svg class="icon-xl text-text-muted mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        <div class="flex justify-end mb-6">
+            <a href="{{ path('app_admin_events') }}?action=create" class="btn btn-primary">
+                <svg class="w-5 h-5 mr-2 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
-                <h3 class="text-lg font-medium text-text mb-2">No events</h3>
-                <p class="text-text-muted">Create events via the API to get started.</p>
-            </div>
-        {% endif %}
+                Create Event
+            </a>
+        </div>
+
+        <div class="bg-surface border border-border rounded-xl overflow-hidden overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-surface-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Date</th>
+                        <th>Location</th>
+                        <th>Seats</th>
+                        <th>Remaining</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if events|length > 0 %}
+                        {% for event in events %}
+                            <tr>
+                                <td class="text-text font-medium">{{ event.title }}</td>
+                                <td class="text-text-muted">{{ event.date|date('M j, Y g:i A') }}</td>
+                                <td class="text-text-muted">{{ event.location }}</td>
+                                <td class="text-text-muted">{{ event.seats }}</td>
+                                <td>
+                                    <span class="{% if event.remainingSeats == 0 %}text-red-400{% elseif event.remainingSeats <= 10 %}text-orange-400{% else %}text-accent{% endif %}">
+                                        {{ event.remainingSeats }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="flex gap-2">
+                                        <a href="{{ path('app_admin_event_reservations', {id: event.id}) }}" class="text-accent p-1" title="View Reservations">
+                                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-8 text-text-muted">
+                                No events yet. Create your first event!
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </main>
 {% endblock %}

@@ -3,123 +3,148 @@
 {% block title %}Sign In - EventHub{% endblock %}
 
 {% block body %}
-<main class="flex-1 flex items-center justify-center py-12 px-4">
-    <div class="w-full max-w-md">
+<main class="flex-1 flex items-center justify-center p-4">
+    <div class="max-w-md w-full">
         <div class="text-center mb-8">
-            <h1 class="font-display text-3xl text-text mb-2">Welcome to EventHub</h1>
-            <p class="text-text-muted">Sign in with your passkey — no password needed!</p>
+            <h1 class="font-display text-4xl text-accent mb-2">EventHub</h1>
+            <p class="text-text-muted" id="auth-subtitle">Sign in with your passkey</p>
         </div>
 
-        <div class="card p-6">
-            {# Auth Toggle #}
+        <div class="bg-surface border border-border rounded-xl p-8">
+            {# Mode Toggle #}
             <div class="auth-toggle">
-                <button type="button" class="auth-toggle-btn active" id="login-tab">Sign In</button>
-                <button type="button" class="auth-toggle-btn" id="register-tab">Register</button>
+                <button type="button" class="auth-toggle-btn active" id="login-tab" onclick="switchMode('login')">
+                    Sign In
+                </button>
+                <button type="button" class="auth-toggle-btn" id="register-tab" onclick="switchMode('register')">
+                    Register
+                </button>
             </div>
 
-            {# Status Messages #}
-            <div id="auth-status" class="hidden mb-4"></div>
+            {# Browser Support Check #}
+            <div id="unsupported-browser" class="hidden text-center">
+                <div class="text-red-400 mb-4">
+                    <svg class="w-16 h-16 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <h2 class="font-display text-2xl mb-4">Browser Not Supported</h2>
+                <p class="text-text-muted">
+                    Your browser does not support passkeys (WebAuthn). Please use a modern browser like
+                    Chrome, Firefox, Safari, or Edge.
+                </p>
+            </div>
 
             {# Login Form #}
             <div id="login-form">
-                <div class="mb-4">
-                    <label for="login-email">Email Address</label>
-                    <input type="email" id="login-email" class="input" placeholder="you@example.com" required>
-                </div>
-                <button type="button" id="login-btn" class="btn btn-primary w-full">
-                    <svg class="icon mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <p class="text-text-muted text-sm text-center mb-4">
+                    Click below to authenticate using your registered passkey
+                </p>
+                <button type="button" onclick="handleLogin()" id="login-btn" class="btn btn-primary w-full flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                     </svg>
-                    Sign in with Passkey
+                    Login with Passkey
                 </button>
             </div>
 
             {# Register Form #}
             <div id="register-form" class="hidden">
-                <div class="mb-4">
-                    <label for="register-email">Email Address</label>
-                    <input type="email" id="register-email" class="input" placeholder="you@example.com" required>
-                </div>
-                <button type="button" id="register-btn" class="btn btn-primary w-full">
-                    <svg class="icon mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
-                    </svg>
-                    Create Account with Passkey
-                </button>
+                <form onsubmit="handleRegister(event)" class="space-y-4">
+                    <div>
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" required class="input" placeholder="you@example.com">
+                    </div>
+
+                    <div>
+                        <label for="displayName">Display Name <span class="opacity-50">(optional)</span></label>
+                        <input type="text" id="displayName" class="input" placeholder="John Doe">
+                    </div>
+
+                    <button type="submit" id="register-btn" class="btn btn-primary w-full flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                        </svg>
+                        Create Account with Passkey
+                    </button>
+                </form>
             </div>
 
-            <div class="mt-6 text-center text-text-muted text-sm">
-                <p>Your passkey is stored securely on your device.</p>
-                <p class="mt-1">Works with fingerprint, face recognition, or security keys.</p>
-            </div>
+            <p class="text-text-muted text-xs text-center mt-6">
+                Passkeys are secure and passwordless. Your device will prompt you to verify with
+                biometrics or a PIN.
+            </p>
         </div>
     </div>
 </main>
 {% endblock %}
 
 {% block javascripts %}
-<script src="{{ asset('js/auth.js') }}"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
+<script type="module">
+import { registerPasskey, loginWithPasskey } from '/js/auth.js';
+
+window.switchMode = function(mode) {
     const loginTab = document.getElementById('login-tab');
     const registerTab = document.getElementById('register-tab');
     const loginForm = document.getElementById('login-form');
     const registerForm = document.getElementById('register-form');
-    const statusDiv = document.getElementById('auth-status');
+    const subtitle = document.getElementById('auth-subtitle');
 
-    loginTab.addEventListener('click', () => {
+    if (mode === 'login') {
         loginTab.classList.add('active');
         registerTab.classList.remove('active');
         loginForm.classList.remove('hidden');
         registerForm.classList.add('hidden');
-        statusDiv.classList.add('hidden');
-    });
-
-    registerTab.addEventListener('click', () => {
-        registerTab.classList.add('active');
+        subtitle.textContent = 'Sign in with your passkey';
+    } else {
         loginTab.classList.remove('active');
-        registerForm.classList.remove('hidden');
+        registerTab.classList.add('active');
         loginForm.classList.add('hidden');
-        statusDiv.classList.add('hidden');
-    });
-
-    function showStatus(message, type) {
-        statusDiv.className = `alert alert-${type}`;
-        statusDiv.textContent = message;
-        statusDiv.classList.remove('hidden');
+        registerForm.classList.remove('hidden');
+        subtitle.textContent = 'Create your account';
     }
+};
 
-    document.getElementById('login-btn').addEventListener('click', async () => {
-        const email = document.getElementById('login-email').value;
-        if (!email) {
-            showStatus('Please enter your email address', 'error');
-            return;
-        }
-        try {
-            showStatus('Authenticating...', 'info');
-            await loginWithPasskey(email);
-            showStatus('Login successful! Redirecting...', 'success');
-            setTimeout(() => window.location.href = '{{ path('app_dashboard') }}', 1000);
-        } catch (error) {
-            showStatus(error.message || 'Login failed', 'error');
-        }
-    });
+window.handleLogin = async function() {
+    const btn = document.getElementById('login-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
 
-    document.getElementById('register-btn').addEventListener('click', async () => {
-        const email = document.getElementById('register-email').value;
-        if (!email) {
-            showStatus('Please enter your email address', 'error');
-            return;
-        }
-        try {
-            showStatus('Creating account...', 'info');
-            await registerPasskey(email);
-            showStatus('Account created! Redirecting...', 'success');
-            setTimeout(() => window.location.href = '{{ path('app_dashboard') }}', 1000);
-        } catch (error) {
-            showStatus(error.message || 'Registration failed', 'error');
-        }
-    });
-});
+    try {
+        await loginWithPasskey();
+        window.location.href = '{{ path('app_dashboard') }}';
+    } catch (error) {
+        alert(error.message);
+        btn.disabled = false;
+        btn.innerHTML = '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg> Login with Passkey';
+    }
+};
+
+window.handleRegister = async function(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    const displayName = document.getElementById('displayName').value;
+    const btn = document.getElementById('register-btn');
+    
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+
+    try {
+        await registerPasskey(email, displayName || undefined);
+        window.location.href = '{{ path('app_dashboard') }}';
+    } catch (error) {
+        alert(error.message);
+        btn.disabled = false;
+        btn.innerHTML = '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg> Create Account with Passkey';
+    }
+};
+
+// Check WebAuthn support
+if (typeof window.PublicKeyCredential === 'undefined') {
+    document.getElementById('login-form').classList.add('hidden');
+    document.getElementById('register-form').classList.add('hidden');
+    document.getElementById('unsupported-browser').classList.remove('hidden');
+    document.querySelector('.auth-toggle').classList.add('hidden');
+}
 </script>
 {% endblock %}
