@@ -77,7 +77,6 @@ docker-compose exec php bin/console cache:clear
 | https://localhost/auth | Login/Register |
 | https://localhost/api/ | Backend API |
 
-> **Note:** Accept the self-signed certificate warning in your browser.
 
 ---
 

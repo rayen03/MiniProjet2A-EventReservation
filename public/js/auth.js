@@ -11,7 +11,7 @@ function deleteCookie(name) {
     document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
 }
 
-export function bufferToBase64Url(buffer) {
+function bufferToBase64Url(buffer) {
     const bytes = new Uint8Array(buffer);
     let binary = '';
     for (let i = 0; i < bytes.length; i++) {
@@ -20,7 +20,7 @@ export function bufferToBase64Url(buffer) {
     return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-export function base64UrlToBuffer(base64url) {
+function base64UrlToBuffer(base64url) {
     let base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
     while (base64.length % 4 !== 0) {
         base64 += '=';
@@ -33,11 +33,11 @@ export function base64UrlToBuffer(base64url) {
     return bytes.buffer;
 }
 
-export async function registerPasskey(email, displayName) {
+async function registerPasskey(email, displayName) {
     const optionsResponse = await fetch('/api/auth/register/options', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, displayName }),
+        body: JSON.stringify({ email, displayName: displayName || email }),
     });
 
     if (!optionsResponse.ok) {
@@ -97,7 +97,7 @@ export async function registerPasskey(email, displayName) {
     return tokens;
 }
 
-export async function loginWithPasskey() {
+async function loginWithPasskey() {
     const optionsResponse = await fetch('/api/auth/login/options', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -157,7 +157,7 @@ export async function loginWithPasskey() {
     return tokens;
 }
 
-export async function authFetch(url, options = {}) {
+async function authFetch(url, options = {}) {
     const token = localStorage.getItem(AUTH_STORAGE_KEY);
 
     const headers = {
@@ -181,7 +181,7 @@ export async function authFetch(url, options = {}) {
     return response;
 }
 
-export async function refreshToken() {
+async function refreshToken() {
     const refresh = localStorage.getItem(REFRESH_STORAGE_KEY);
     if (!refresh) {
         return false;
@@ -217,16 +217,16 @@ export async function refreshToken() {
     }
 }
 
-export function logout() {
+function logout() {
     localStorage.removeItem(AUTH_STORAGE_KEY);
     localStorage.removeItem(REFRESH_STORAGE_KEY);
     deleteCookie(AUTH_COOKIE_NAME);
 }
 
-export function isAuthenticated() {
+function isAuthenticated() {
     return localStorage.getItem(AUTH_STORAGE_KEY) !== null;
 }
 
-export function getToken() {
+function getToken() {
     return localStorage.getItem(AUTH_STORAGE_KEY);
 }

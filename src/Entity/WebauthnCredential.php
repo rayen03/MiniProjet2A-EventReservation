@@ -11,7 +11,7 @@ use Symfony\Component\Uid\Uuid;
 use Webauthn\PublicKeyCredentialSource;
 
 #[ORM\Entity(repositoryClass: WebauthnCredentialRepository::class)]
-final class WebauthnCredential
+class WebauthnCredential
 {
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME, unique: true)]

@@ -12,7 +12,7 @@ use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: EventRepository::class)]
-final class Event
+class Event
 {
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME, unique: true)]
