@@ -1,0 +1,101 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Reservations - EventHub{% endblock %}
+
+{% block body %}
+<main class="flex-1 py-8 px-4">
+    <div class="max-w-5xl mx-auto">
+        <div class="mb-8">
+            <h1 class="font-display text-4xl text-text mb-2">My Reservations</h1>
+            <p class="text-text-muted">Welcome back, {{ app.user.email }}</p>
+        </div>
+
+        {% if reservations|length > 0 %}
+            <div class="grid gap-4">
+                {% for reservation in reservations %}
+                    {% set event = reservation.event %}
+                    {% set isPast = event.date < date() %}
+                    
+                    <div class="card p-4 flex flex-col md:flex-row gap-4 {% if isPast %}opacity-75{% endif %}">
+                        <div class="md:w-80 h-48 md:h-auto rounded-lg overflow-hidden flex-shrink-0">
+                            {% if event.image %}
+                                <img src="{{ event.image }}" alt="{{ event.title }}" class="w-full h-full object-cover">
+                            {% else %}
+                                <div class="w-full h-full bg-surface-light flex items-center justify-center">
+                                    <svg class="icon-xl text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="flex-1">
+                            <div class="flex items-start justify-between mb-2">
+                                <h3 class="font-semibold text-lg text-text">{{ event.title }}</h3>
+                                {% if isPast %}
+                                    <span class="badge" style="background: var(--color-surface-light); color: var(--color-text-muted);">Past</span>
+                                {% else %}
+                                    <span class="badge badge-accent">Upcoming</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="flex flex-wrap gap-4 text-text-muted text-sm mb-4">
+                                <div class="flex items-center gap-2">
+                                    <svg class="icon-sm" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                    <span>{{ event.date|date('M d, Y') }}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <svg class="icon-sm" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>{{ event.date|date('g:i A') }}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <svg class="icon-sm" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>{{ event.location }}</span>
+                                </div>
+                            </div>
+
+                            <div class="text-text-muted text-sm mb-4">
+                                <p><strong>Booked as:</strong> {{ reservation.name }} ({{ reservation.email }})</p>
+                                {% if reservation.phone %}
+                                    <p><strong>Phone:</strong> {{ reservation.phone }}</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="flex gap-3">
+                                <a href="{{ path('app_event_show', {'id': event.id}) }}" class="btn btn-secondary text-sm px-4 py-2">
+                                    View Event
+                                </a>
+                                {% if not isPast %}
+                                    <form method="post" action="{{ path('app_reservation_cancel', {'id': reservation.id}) }}" class="inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('cancel_reservation_' ~ reservation.id) }}">
+                                        <button type="submit" class="btn btn-ghost text-sm px-4 py-2 text-red-400 hover:bg-red-600 hover:text-white" 
+                                                onclick="return confirm('Are you sure you want to cancel this reservation?')">
+                                            Cancel
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-16">
+                <svg class="icon-xl text-text-muted mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <h3 class="text-lg font-medium text-text mb-2">No reservations yet</h3>
+                <p class="text-text-muted mb-4">Browse events and make your first reservation!</p>
+                <a href="{{ path('app_events') }}" class="btn btn-primary">Browse Events</a>
+            </div>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

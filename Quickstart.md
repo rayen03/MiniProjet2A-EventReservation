@@ -1,6 +1,6 @@
 # Event Reservation - Quickstart Guide
 
-A modern event reservation system with Symfony 7.2 backend, React/Vite frontend, and WebAuthn/Passkey authentication.
+A modern event reservation system with Symfony 7.2 backend, Twig templating, and WebAuthn/Passkey authentication.
 
 ---
 
@@ -9,7 +9,6 @@ A modern event reservation system with Symfony 7.2 backend, React/Vite frontend,
 - **Docker** (v20.10+) and **Docker Compose** (v2.0+)
 - **Git**
 - **OpenSSL** (for generating certificates and keys)
-- *Optional:* Node.js 20+ (for frontend development)
 
 ---
 
@@ -62,10 +61,13 @@ docker-compose up -d --build
 # Install PHP dependencies
 docker-compose exec php composer install
 
+# Setup templates and directories
+docker-compose exec php php setup_dirs.php
+
 # Run database migrations
 docker-compose exec php bin/console doctrine:migrations:migrate --no-interaction
 
-# (Optional) Clear cache
+# Clear cache
 docker-compose exec php bin/console cache:clear
 ```
 
@@ -73,7 +75,9 @@ docker-compose exec php bin/console cache:clear
 
 | URL | Description |
 |-----|-------------|
-| https://localhost/app/ | Frontend (React SPA) |
+| https://localhost/ | Home page |
+| https://localhost/events | Browse events |
+| https://localhost/auth | Login/Register |
 | https://localhost/api/ | Backend API |
 
 > **Note:** Accept the self-signed certificate warning in your browser.
@@ -120,6 +124,19 @@ curl -k -X POST https://localhost/api/auth/login/options
 
 ---
 
+## Web Routes
+
+| URL | Description | Auth Required |
+|-----|-------------|---------------|
+| `/` | Home page with featured events | No |
+| `/events` | Browse all events | No |
+| `/events/{id}` | Event details & reservation form | No (reservation requires auth) |
+| `/auth` | Login/Register with passkey | No |
+| `/dashboard` | User's reservations | Yes |
+| `/admin` | Admin panel | Yes (ROLE_ADMIN) |
+
+---
+
 ## API Endpoints
 
 ### Authentication (Public)
@@ -131,15 +148,11 @@ curl -k -X POST https://localhost/api/auth/login/options
 | POST | `/api/auth/login/verify` | Verify login and get tokens |
 | POST | `/api/token/refresh` | Refresh JWT token |
 
-### Events (Authenticated)
+### Events & Reservations (Authenticated)
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/events` | List all events |
 | GET | `/api/events/{id}` | Get event details |
-
-### Reservations (Authenticated)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
 | GET | `/api/reservations` | List user's reservations |
 | POST | `/api/reservations` | Create a reservation |
 | DELETE | `/api/reservations/{id}` | Cancel a reservation |
@@ -147,7 +160,6 @@ curl -k -X POST https://localhost/api/auth/login/options
 ### Admin (ROLE_ADMIN)
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/admin/events` | List all events |
 | POST | `/api/admin/events` | Create an event |
 | PUT | `/api/admin/events/{id}` | Update an event |
 | DELETE | `/api/admin/events/{id}` | Delete an event |
@@ -155,26 +167,27 @@ curl -k -X POST https://localhost/api/auth/login/options
 
 ---
 
-## Frontend Development
+## Development
 
-The React frontend is pre-built and served from `/app/`. To modify it:
+### Modifying Templates
 
+Templates are in the `templates/` directory:
+- `base.html.twig` - Main layout (includes all CSS)
+- `home/index.html.twig` - Landing page
+- `event/index.html.twig` - Events list
+- `event/show.html.twig` - Event detail & reservation
+- `event/_card.html.twig` - Reusable event card
+- `auth/login.html.twig` - Login/register page
+- `dashboard/index.html.twig` - User dashboard
+- `admin/events.html.twig` - Admin event list
+- `admin/reservations.html.twig` - Admin reservations
+
+### Regenerating Templates
+
+If you need to regenerate templates:
 ```bash
-cd frontend
-
-# Install dependencies
-npm install
-
-# Start development server (with HMR)
-npm run dev
-
-# Build for production (outputs to ../public/app/)
-npm run build
-```
-
-After rebuilding, reload nginx to serve updated files:
-```bash
-docker-compose exec nginx nginx -s reload
+docker-compose exec php php setup_dirs.php
+docker-compose exec php bin/console cache:clear
 ```
 
 ---
@@ -211,6 +224,7 @@ docker-compose down -v
 docker-compose down -v
 docker-compose up -d --build
 docker-compose exec php composer install
+docker-compose exec php php setup_dirs.php
 docker-compose exec php bin/console doctrine:migrations:migrate --no-interaction
 ```
 
@@ -255,7 +269,7 @@ docker-compose exec php bin/console doctrine:cache:clear-metadata
 | Component | Technology |
 |-----------|------------|
 | Backend Framework | Symfony 7.2 |
-| Frontend | React 19 + Vite + TypeScript + Tailwind CSS |
+| Templating | Twig |
 | Database | PostgreSQL 15 |
 | Authentication | WebAuthn/Passkeys + JWT |
 | Web Server | Nginx + PHP-FPM 8.2 |
@@ -272,16 +286,21 @@ docker-compose exec php bin/console doctrine:cache:clear-metadata
 │   ├── nginx/         # Nginx config
 │   ├── php/           # PHP Dockerfile
 │   └── ssl/           # SSL certificates
-├── frontend/          # React SPA source
 ├── migrations/        # Database migrations
 ├── public/            # Web root
-│   └── app/          # Built frontend assets
+│   └── js/           # JavaScript (auth.js)
 ├── src/               # PHP source code
-│   ├── Controller/   # API controllers
+│   ├── Controller/   # Web & API controllers
 │   ├── Entity/       # Doctrine entities
 │   ├── Repository/   # Data repositories
+│   ├── Security/     # Authentication
 │   └── Service/      # Business logic
-├── templates/         # Twig templates (unused)
+├── templates/         # Twig templates
+│   ├── admin/        # Admin pages
+│   ├── auth/         # Authentication
+│   ├── dashboard/    # User dashboard
+│   ├── event/        # Event pages
+│   └── home/         # Landing page
 ├── tests/            # PHPUnit tests
 └── var/              # Cache and logs
 ```

@@ -30,3 +30,8 @@ Thumbs.db
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+###> React cleanup - these can be deleted ###
+/frontend/
+/public/app/
+###< React cleanup ###

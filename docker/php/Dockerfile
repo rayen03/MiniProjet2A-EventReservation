@@ -35,13 +35,9 @@ RUN echo '#!/bin/sh' > /usr/local/bin/php-fpm-healthcheck \
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Create non-root user
-RUN useradd -u 1000 -m appuser
+# Configure Git to trust /var/www directory (fixes "dubious ownership" error)
+RUN git config --global --add safe.directory /var/www
 
 WORKDIR /var/www
-
-RUN chown -R appuser:appuser /var/www
-
-USER appuser
 
 CMD ["php-fpm"]

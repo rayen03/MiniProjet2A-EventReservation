@@ -1,5 +1,15 @@
 const AUTH_STORAGE_KEY = 'auth_token';
 const REFRESH_STORAGE_KEY = 'refresh_token';
+const AUTH_COOKIE_NAME = 'auth_token';
+
+function setCookie(name, value, days = 30) {
+    const expires = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toUTCString();
+    document.cookie = `${name}=${value}; expires=${expires}; path=/; SameSite=Strict`;
+}
+
+function deleteCookie(name) {
+    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+}
 
 export function bufferToBase64Url(buffer) {
     const bytes = new Uint8Array(buffer);
@@ -82,6 +92,7 @@ export async function registerPasskey(email, displayName) {
     const { data: tokens } = await verifyResponse.json();
     localStorage.setItem(AUTH_STORAGE_KEY, tokens.token);
     localStorage.setItem(REFRESH_STORAGE_KEY, tokens.refresh_token);
+    setCookie(AUTH_COOKIE_NAME, tokens.token);
 
     return tokens;
 }
@@ -141,6 +152,7 @@ export async function loginWithPasskey() {
     const { data: tokens } = await verifyResponse.json();
     localStorage.setItem(AUTH_STORAGE_KEY, tokens.token);
     localStorage.setItem(REFRESH_STORAGE_KEY, tokens.refresh_token);
+    setCookie(AUTH_COOKIE_NAME, tokens.token);
 
     return tokens;
 }
@@ -185,11 +197,13 @@ export async function refreshToken() {
         if (!response.ok) {
             localStorage.removeItem(AUTH_STORAGE_KEY);
             localStorage.removeItem(REFRESH_STORAGE_KEY);
+            deleteCookie(AUTH_COOKIE_NAME);
             return false;
         }
 
         const data = await response.json();
         localStorage.setItem(AUTH_STORAGE_KEY, data.token);
+        setCookie(AUTH_COOKIE_NAME, data.token);
         if (data.refresh_token) {
             localStorage.setItem(REFRESH_STORAGE_KEY, data.refresh_token);
         }
@@ -198,6 +212,7 @@ export async function refreshToken() {
     } catch {
         localStorage.removeItem(AUTH_STORAGE_KEY);
         localStorage.removeItem(REFRESH_STORAGE_KEY);
+        deleteCookie(AUTH_COOKIE_NAME);
         return false;
     }
 }
@@ -205,6 +220,7 @@ export async function refreshToken() {
 export function logout() {
     localStorage.removeItem(AUTH_STORAGE_KEY);
     localStorage.removeItem(REFRESH_STORAGE_KEY);
+    deleteCookie(AUTH_COOKIE_NAME);
 }
 
 export function isAuthenticated() {

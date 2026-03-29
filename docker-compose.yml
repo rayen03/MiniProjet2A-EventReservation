@@ -75,16 +75,6 @@ services:
     networks:
       - app_network
 
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: event_frontend_builder
-    volumes:
-      - ./public/app:/app/dist
-    profiles:
-      - build
-
 volumes:
   postgres_data:
 
