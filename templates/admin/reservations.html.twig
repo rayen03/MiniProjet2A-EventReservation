@@ -1,52 +1,62 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Reservations for {{ event.title }} - Admin - EventHub{% endblock %}
+{% block title %}Reservations - {{ event.title }}{% endblock %}
 
 {% block body %}
 <main class="flex-1 py-8 px-4">
-    <div class="max-w-6xl mx-auto">
-        <a href="{{ path('app_admin_events') }}" class="inline-flex items-center gap-2 text-text-muted mb-6">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <div class="max-w-5xl mx-auto">
+        <a href="{{ path('app_admin_events') }}" class="inline-flex items-center gap-2 text-text-muted hover:text-text mb-6 transition-colors">
+            <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
             </svg>
             Back to Events
         </a>
 
-        <h1 class="font-display text-4xl text-text mb-2">Reservations</h1>
-        <p class="text-text-muted mb-8">for <span class="text-accent">{{ event.title }}</span></p>
-
-        <div class="bg-surface border border-border rounded-xl overflow-hidden overflow-x-auto">
-            <table class="w-full">
-                <thead class="bg-surface-light">
-                    <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Booked At</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% if reservations|length > 0 %}
-                        {% for reservation in reservations %}
-                            <tr>
-                                <td class="text-text">{{ reservation.name }}</td>
-                                <td class="text-text-muted">{{ reservation.email }}</td>
-                                <td class="text-text-muted">{{ reservation.phone }}</td>
-                                <td class="text-text-muted">
-                                    {{ reservation.createdAt|date('M j, Y g:i A') }}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    {% else %}
-                        <tr>
-                            <td colspan="4" class="text-center py-8 text-text-muted">
-                                No reservations for this event.
-                            </td>
-                        </tr>
-                    {% endif %}
-                </tbody>
-            </table>
+        <div class="mb-8">
+            <h1 class="font-display text-4xl text-text mb-2">{{ event.title }}</h1>
+            <div class="flex flex-wrap gap-4 text-text-muted">
+                <span>{{ event.date|date('M d, Y g:i A') }}</span>
+                <span>•</span>
+                <span>{{ event.location }}</span>
+                <span>•</span>
+                <span>{{ reservations|length }} / {{ event.seats }} reserved</span>
+            </div>
         </div>
+
+        {% if reservations|length > 0 %}
+            <div class="card overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Reserved At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in reservations %}
+                                <tr>
+                                    <td class="font-medium text-text">{{ reservation.name }}</td>
+                                    <td class="text-text-muted">{{ reservation.email }}</td>
+                                    <td class="text-text-muted">{{ reservation.phone ?: '-' }}</td>
+                                    <td class="text-text-muted">{{ reservation.createdAt|date('M d, Y g:i A') }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="text-center py-16">
+                <svg class="icon-xl text-text-muted mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <h3 class="text-lg font-medium text-text mb-2">No reservations yet</h3>
+                <p class="text-text-muted">This event has no reservations.</p>
+            </div>
+        {% endif %}
     </div>
 </main>
 {% endblock %}

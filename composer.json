@@ -26,9 +26,12 @@
         "symfony/rate-limiter": "^7.2",
         "symfony/runtime": "^7.2",
         "symfony/security-bundle": "^7.2",
+        "symfony/twig-bundle": "^7.2",
         "symfony/uid": "^7.2",
         "symfony/validator": "^7.2",
         "symfony/yaml": "^7.2",
+        "twig/extra-bundle": "^3.0",
+        "twig/twig": "^3.0",
         "web-auth/webauthn-lib": "^4.8",
         "web-auth/webauthn-symfony-bundle": "^4.8"
     },
